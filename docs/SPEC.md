@@ -41,7 +41,30 @@ Different optimal x matrices may share z; do not require a unique x in general.
 Future simulator contract: FIFO, no preemption/migration, observable history only,
 and a documented tie order for simultaneous events. These assumptions must be
 confirmed with member B before runtime integration; none is implemented here.
-Algorithm 2's zero-mass fallback remains an explicit decision for the next task.
+SIM-F is implemented as a decision component; queue operations remain member B's.
+
+## SIM-F(PS), Algorithm 2
+
+Source: [paper, Algorithm 2](https://arxiv.org/html/2407.00032v1#S4.SS1).
+After solving PS offline, for an arriving type j form the set of currently free,
+qualified workers with x_ij > 0. If nonempty, choose i with probability
+x_ij / sum_free x_ij. Otherwise sample the original PS column.
+
+The last rule explicitly completes the undefined case where free workers exist
+but carry zero probability mass. It was approved in member A task 2; it does not
+switch to uniform routing on zero-mass free workers. There is no epsilon cutoff
+on positive probabilities. Validation tolerance allows roundoff in column sums,
+not negative probabilities or positive mass on an unqualified edge.
+
+Availability comes from current snapshots, not expected service completion times.
+The component returns an ID, never rejects a valid request, and never manages
+queues. Fallback may select a busy worker, which the simulator must queue.
+No future information is used. Malformed probabilities or snapshots are errors.
+An injected RNG provides reproducible decisions without global random state.
+
+PS is unchanged. Its static workload predictions and approximation results must
+not be treated as guarantees for this state-dependent heuristic. The simulator
+and measured fairness remain separate components.
 
 FAIR-S is max worker utilization; FAIR-T is max over types of expected relative
 waiting, not max individual wait. The metrics belong to member C and are absent.
