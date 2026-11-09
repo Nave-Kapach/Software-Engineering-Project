@@ -53,7 +53,14 @@ of optimality for a manually forged PSResult.
 
 AI use: Codex assisted implementation, source verification, tests and docs.
 Verified against Algorithm 2 and actual executed tests; no researcher code copied.
-Commit details will be recorded after the implementation commit is created.
+Implementation commit: `9ab8829909a94d771dbb82a6c3d136fc291b9550`, pushed to
+`origin/feature/member-a-simf`. The following documentation commit records this
+hash; `git rev-parse HEAD` gives the final handoff tip.
+
+PR creation through the GitHub connector was attempted but the tool returned
+unavailable. No PR was created and no merge occurred. A review/PR can be opened
+with main explicitly selected as the base:
+https://github.com/Nave-Kapach/Software-Engineering-Project/compare/main...feature/member-a-simf
 
 ## Task 1 historical record
 
