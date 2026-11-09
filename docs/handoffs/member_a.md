@@ -1,5 +1,62 @@
 # Member A handoff
 
+## Task 2 delivery: SIM-F(PS)
+
+Current branch: `feature/member-a-simf`. Approved base:
+`437b3ee491650032920408dea6c55e9ef31bc59c`.
+Created and pushed main at exactly that commit with explicit user approval;
+created this feature from main with a clean working tree. Neither the PS branch
+nor the default branch was changed. Main receives no feature commits or merge.
+
+Implemented `fairtask.SimFPSPolicy(problem, result, rng,
+validation_tolerance=1e-7)` with `choose_worker(request, context) -> str`, matching
+the existing AllocationPolicy protocol. It validates/copies PS probability
+columns, prefers free qualified positive-probability workers, and normalizes
+their probabilities. If none exist, it samples the original PS column. This is
+the team's approved zero-mass completion, not a claim that the paper specifies
+the missing case. Tiny positive probabilities are retained. RNG is injected.
+PS model and solver files are unchanged. No queues, simulator, GTW/GWU, metrics,
+data pipeline or large experiments were implemented.
+
+Files added: src/fairtask/policies.py, tests/test_simf.py,
+examples/manual_simf.py. Files updated: src/fairtask/__init__.py, README.md,
+docs/INTERFACES.md, docs/SPEC.md, docs/handoffs/member_a.md.
+
+Member B can bind the PS result and a per-run NumPy Generator once, then call
+choose_worker with AllocationRequest and AllocationContext at each arrival.
+Context must contain one OperatorSnapshot per worker with authoritative is_free
+flags. The returned string is applied to the simulator's queue by B. A busy
+selection is valid in fallback; never interpret it as rejection. See INTERFACES
+for units, error handling and the full example.
+
+Validation executed in the previously recorded local environment:
+
+- Before development: `python -m pytest -q`: 40 passed; manual_ps.py still gave
+  x(1,A)=0.25, x(2,A)=0.75, x(1,B)=1, x(2,B)=0, z=0.5.
+- After development: `.venv/Scripts/python.exe -m pytest -q`: **76 passed**
+  (40 existing + 36 new cases). New checks include weighted selection (4,000
+  fixed-seed unit-test draws per distribution), zero-mass fallback, unqualified
+  workers, malformed probabilities/snapshots, seed replay, immutable inputs,
+  tiny positive mass and full PS -> SIM-F integration.
+- `.venv/Scripts/python.exe examples/manual_simf.py`: ps_status=optimal,
+  ps_z=0.5, A=operator_2 (free), B=operator_1 (qualified but busy).
+- `git diff --check`: passed. No experiment performance results are claimed.
+
+Initial collection found a pytest-reserved parameter name; it was corrected
+before the successful full run. No test success is inferred from inspection.
+
+Ready for component integration with B using mocked state tests; full simulator
+integration and empirical fairness evaluation remain untested and belong to B/C.
+Reproducibility requires recorded NumPy version, worker ordering and RNG state.
+The policy validates supplied routing probabilities, not an independent proof
+of optimality for a manually forged PSResult.
+
+AI use: Codex assisted implementation, source verification, tests and docs.
+Verified against Algorithm 2 and actual executed tests; no researcher code copied.
+Commit details will be recorded after the implementation commit is created.
+
+## Task 1 historical record
+
 ## Work delivered
 
 Independent PS implementation using SciPy linprog/HiGHS, exact equations (10)-(13),
