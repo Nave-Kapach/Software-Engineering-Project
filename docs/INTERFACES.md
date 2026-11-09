@@ -77,7 +77,10 @@ and now with arrival_time <= now, and exactly one snapshot per worker. is_free
 must be a Python bool. Member B supplies authoritative availability: queued
 work must not be reported as free. The policy validates IDs, coverage, flags and
 times, but does not infer availability from elapsed/expected service durations.
-All malformed inputs raise ValueError; valid requests return a qualified ID.
+The explicitly validated fields above raise ValueError; valid requests return a
+qualified ID. Dataclass annotations do not coerce arbitrary inputs: callers must
+provide the documented container/ID types. Out-of-contract containers such as
+operators=None can raise TypeError before field validation.
 
 The policy normalizes positive x on free qualified workers. If that support is
 empty, it samples from the original PS column over all positive-probability

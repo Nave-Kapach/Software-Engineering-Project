@@ -1,5 +1,90 @@
 # Member A handoff
 
+## Final handoff review
+
+Verdict: ready for member B component integration; no blocking algorithm or
+packaging defect found for the documented inputs. Full simulator integration
+and empirical fairness are still outside this delivery. No runtime code or
+tests changed during this final review.
+
+Reviewed implementation commit: `8f2564d8e536f4edcb58829bdef9f8c6b2647916`.
+Compared PS with equations (10)-(13) and SIM-F with Algorithm 2 in
+[arXiv v1](https://arxiv.org/html/2407.00032v1). Verified rate/mean distinction,
+per-type probability sums, qualified-edge variables, rho<=1, minimizing z,
+positive-mass free-worker normalization, approved zero-mass fallback, injected
+RNG and absence of queue mutation/future service information. PS at rho=1 is
+mathematically feasible, not a finite-wait guarantee. SIM-F inherits no static
+PS optimality guarantee for its measured queueing performance.
+
+Clean verification used a Git archive of that commit, a fresh venv with
+include-system-site-packages=false, a built non-editable FairTask wheel and
+freshly installed declared dependencies. No preexisting editable install or
+working-tree source was required. Commands, run from the exported source:
+
+```text
+<clean-python> -m pip install "<exported-source>[dev]"
+<clean-python> -I -m pytest -q
+<clean-python> -I examples/manual_ps.py
+<clean-python> -I examples/manual_simf.py
+```
+
+Results: **76 passed in 5.11s**. Python 3.12.10, NumPy 2.5.4, SciPy 1.18.1,
+pytest 9.2.0. The PS example returned z=0.5 and 25%/75% for A, 100%/0% for B.
+The mocked-state integration returned A=operator_2 and B=operator_1. Both examples
+imported the installed wheel; the tests used the clean exported source via the
+project's pytest configuration. This supersedes the historical clean-environment
+limitation recorded under task 1 below.
+
+PR [#1](https://github.com/Nave-Kapach/Software-Engineering-Project/pull/1) was
+verified via authenticated read-only API access: open, not merged, base main at
+437b3ee491650032920408dea6c55e9ef31bc59c, head feature/member-a-simf. Its eight
+files are policy code/export, policy tests/example and member A documentation.
+No simulator, GTW/GWU, data pipeline or metrics changes. PS code and tests are
+already in main and are unchanged by this PR. Earlier notes saying PR creation
+failed describe the prior delivery attempt, not the current PR state.
+
+Nonblocking robustness limitation: type annotations are not runtime coercion.
+Probed workers=None and context.operators=None produce TypeError rather than
+ValueError. These violate the documented sequence/snapshot types. Member B must
+construct records as below; INTERFACES now states the limitation explicitly.
+No feature expansion or runtime change was made to address out-of-contract types.
+
+### Copyable example for member B
+
+```python
+import numpy as np
+from fairtask import PSProblem, SimFPSPolicy, SolveStatus, solve_ps
+from fairtask.interfaces import AllocationRequest, AllocationContext, OperatorSnapshot
+
+problem = PSProblem(
+    workers=("w1", "w2"), task_types=("A", "B"),
+    arrival_rates={"A": 4, "B": 2},
+    service_rates={("w1", "A"): 6, ("w1", "B"): 6, ("w2", "A"): 6},
+    qualifications=frozenset({("w1", "A"), ("w1", "B"), ("w2", "A")}),
+    time_unit="hour",
+)
+result = solve_ps(problem)
+if result.status != SolveStatus.OPTIMAL:
+    raise RuntimeError(result.message)
+policy = SimFPSPolicy(problem, result, np.random.default_rng(42))
+context = AllocationContext(now=1.0, operators=(
+    OperatorSnapshot("w1", False, 0.5, current_task_type="A", elapsed_service=0.1),
+    OperatorSnapshot("w2", True, 0.5),
+))
+worker_a = policy.choose_worker(AllocationRequest("request-a", "A", 1.0), context)
+worker_b = policy.choose_worker(AllocationRequest("request-b", "B", 1.0), context)
+assert (worker_a, worker_b) == ("w2", "w1")
+print(worker_a, worker_b)
+```
+
+These are two independent calls on one mocked state. In a real simulator, B must
+apply each returned ID, update queues/availability, and build a new context before
+the next arrival. Bind one policy/RNG per run, not per request. Supply one snapshot
+for every worker, native bool availability, consistent time units and current
+information only. A returned busy worker means enqueue, not reject. Queue and
+service management remain exclusively with B. Run the same PSProblem/result pair;
+do not reuse a result after changing rates or qualifications without solving again.
+
 ## Task 2 delivery: SIM-F(PS)
 
 Current branch: `feature/member-a-simf`. Approved base:
