@@ -60,7 +60,17 @@ review the derivation and understand the code. No experimental results fabricate
 
 ## Commit identity
 
-The implementation commit is the commit that introduces this handoff. Obtain its
-exact ID with `git log --diff-filter=A --format=%H -- docs/handoffs/member_a.md`.
-A literal ID will be recorded in a following documentation commit, avoiding a
-self-referential hash. Branch: feature/member-a-ps. No merge to main.
+Implementation commit: `ccc8efbb4ba690cb75bf177a8e0d1d5d367f5797`.
+Branch: `feature/member-a-ps`, pushed to `origin/feature/member-a-ps`.
+This following documentation commit records the implementation hash without a
+self-referential hash requirement. Use `git rev-parse HEAD` for the latest tip.
+
+GitHub remote:
+https://github.com/Nave-Kapach/Software-Engineering-Project/tree/feature/member-a-ps
+
+After pushing the first branch, remote HEAD points to feature/member-a-ps.
+`git ls-remote --symref origin HEAD refs/heads/main refs/heads/feature/member-a-ps`
+confirmed that main does not exist. A PR was not opened: there is no distinct
+existing base branch/history. No main branch was created or modified and no
+merge was performed. The team must approve a shared-base setup before a normal
+PR can be made; do not fabricate unrelated histories for other members.
