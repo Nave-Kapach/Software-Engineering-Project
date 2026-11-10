@@ -1,0 +1,76 @@
+# API Integration Guide for Member C (Data & Experiments)
+
+שלום חבר C. מסמך זה מגדיר את אופן העבודה מול מנוע הסימולציה שפיתחתי (חבר B). 
+מטרת הסימולטור היא לקבל ממך את נתוני הבעיה, את רשימת הגעות הרכבים, ואת הפוליסה שנבחרה, ולהחזיר לך יומן אירועים נקי (Logs) שממנו תוכל לחשב בקלות את מדדי FAIR-T ו-FAIR-S, ולהפיק את הגרפים שלך.
+
+## 1. איך מריצים את הסימולציה?
+כדי להריץ ניסוי, עליך להכין את האובייקט הסטטי `PSProblem` (שהוגדר ע"י חבר A), רשימת הגעות, ולבחור איזו פוליסה להריץ (GTW, GWU או SIM-F של A).
+
+### דוגמת קוד (API Usage):
+```python
+import random
+from fairtask.model import PSProblem
+from simulator.simulator import EventSimulator
+from policies.gtw_policy import GTWPolicy
+
+# 1. אתה יוצר את הבעיה הסטטית (לפי הגדרות A)
+problem = PSProblem(...) 
+
+# 2. אתה מגדיר את רשימת ההגעות (זמן הגעה, מזהה, סוג משימה)
+arrivals = [
+    (0.1, "req_1", "engine_repair"),
+    (0.5, "req_2", "oil_change"),
+    # ...
+]
+
+# 3. אתחול פוליסת ההקצאה (לדוגמה GTW) ומנוע הסימולציה
+rng = random.Random(42) # Seed for reproducibility
+policy = GTWPolicy(problem, rng)
+sim = EventSimulator(problem, policy, rng)
+
+# 4. טעינת ההגעות והרצת הסימולציה
+sim.load_arrivals(arrivals)
+sim.run()
+
+# 5. משיכת התוצאות לטובת הניתוח שלך
+logs = sim.get_task_logs()
+worker_stats = sim.get_worker_stats()
+```
+
+## 2. מבנה הנתונים שתקבל (Outputs)
+
+הפונקציה `sim.get_task_logs()` מחזירה רשימה של אובייקטי `TaskLog`. 
+מומלץ להמיר אותם מיד ל-Pandas DataFrame:
+```python
+import pandas as pd
+df = pd.DataFrame([log.__dict__ for log in logs])
+```
+העמודות שתקבל ב-DataFrame:
+* `task_id` (str): מזהה הבקשה.
+* `task_type` (str): סוג המשימה (j).
+* `worker_id` (str): המפעיל שטיפל במשימה (i).
+* `arrival_time` (float): זמן ההגעה למערכת.
+* `start_service_time` (float): זמן תחילת הטיפול (יציאה מהתור).
+* `end_service_time` (float): זמן סיום הטיפול (יציאה מהמערכת).
+
+## 3. הנחיות לחישוב המדדים (FAIR-T / FAIR-S)
+
+על בסיס ה-DataFrame הזה, תוכל לחשב את המדדים הנדרשים מהמאמר:
+
+### חישוב זמן המתנה (Wait Time)
+`df['wait_time'] = df['start_service_time'] - df['arrival_time']`
+
+### חישוב FAIR-T
+1. קבץ את הנתונים לפי סוג משימה (`task_type`).
+2. חשב את זמן ההמתנה הממוצע לכל סוג משימה.
+3. מדד FAIR-T הוא **זמן ההמתנה הממוצע המקסימלי** מבין כל סוגי המשימות:
+`fair_t = df.groupby('task_type')['wait_time'].mean().max()`
+
+### חישוב FAIR-S (מתוך נתוני המפעילים)
+הפונקציה `sim.get_worker_stats()` תחזיר לך מילון עם סך זמן העבודה של כל מפעיל:
+`{ "worker_1": 150.5, "worker_2": 142.0, ... }`
+כדי לחשב את FAIR-S (הניצולת המקסימלית):
+1. חלק את ה-`busy_time` של כל מפעיל בזמן הריצה הכולל של הסימולציה (`sim.clock`).
+2. מדד FAIR-S הוא **הערך המקסימלי** מבין התוצאות הללו.
+
+אם יש לך שאלות או צורך בשינוי של מבנה ה-Logs, אל תהסס לעדכן אותי ב-Pull Request.
