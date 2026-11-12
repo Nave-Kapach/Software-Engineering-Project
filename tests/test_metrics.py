@@ -1,10 +1,16 @@
 import random
 import pytest
+import importlib.util
 
+from pathlib import Path
 from fairtask.metrics import compute_metrics, validate_simulation_logs
 from fairtask.model import PSProblem
-from fairtask.policies.gtw_policy import GTWPolicy
 from fairtask.simulator.simulator import EventSimulator, TaskLog
+_gtw_path = Path(__file__).resolve().parents[1] / "src" / "fairtask" / "policies" / "gtw_policy.py"
+_spec = importlib.util.spec_from_file_location("gtw_policy_mod", _gtw_path)
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+GTWPolicy = _mod.GTWPolicy
 
 
 def _sample_problem() -> PSProblem:

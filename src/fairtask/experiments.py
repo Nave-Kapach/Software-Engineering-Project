@@ -5,69 +5,38 @@ from __future__ import annotations
 import csv
 from dataclasses import asdict, dataclass
 import json
-import math
 from pathlib import Path
 import random
 import statistics
 import time
 from typing import Sequence
 
+import numpy as np
+
 from fairtask.data_loaders import load_nyc311_dataset
-from fairtask.interfaces import AllocationContext, AllocationPolicy, AllocationRequest
+from fairtask.interfaces import AllocationPolicy
 from fairtask.metrics import SimulationMetrics, compute_metrics
 from fairtask.model import PSProblem
 from fairtask.optimization import PSResult, SolveStatus, solve_ps
-from fairtask.policies.gtw_policy import GTWPolicy
-from fairtask.policies.gwu_policy import GWUPolicy
+from fairtask.policies import SimFPSPolicy
 from fairtask.simulator.simulator import EventSimulator
 
+import importlib.util
 
-class SIMFPolicy(AllocationPolicy):
-    """Algorithm 2 (SIM-F(PS)) from Trabelsi, Xu & Kraus (2024).
 
-    Routes an arriving task of type j to a free qualified worker proportional
-    to LP probability x_ij; if all qualified workers with positive mass are
-    busy, falls back to sampling among all qualified workers via x_ij.
-    """
+def _load_policy_class(filename: str, class_name: str):
+    path = Path(__file__).resolve().parent / "policies" / filename
+    spec = importlib.util.spec_from_file_location(f"fairtask_policies_{filename[:-3]}", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load {filename} from {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, class_name)
 
-    def __init__(self, problem: PSProblem, ps_result: PSResult, rng: random.Random):
-        if ps_result.status is not SolveStatus.OPTIMAL:
-            raise ValueError(f"Cannot build SIM-F policy from non-optimal LP: {ps_result.status}")
-        self.problem = problem
-        self.ps_result = ps_result
-        self.rng = rng
 
-    def _weighted_choice(self, candidates: Sequence[str], task_type: str) -> str:
-        weights = [max(0.0, self.ps_result.probabilities[(w, task_type)]) for w in candidates]
-        total = sum(weights)
-        if total <= 0.0:
-            return self.rng.choice(list(candidates))
-        threshold = self.rng.random() * total
-        cumulative = 0.0
-        for worker_id, weight in zip(candidates, weights):
-            cumulative += weight
-            if threshold <= cumulative:
-                return worker_id
-        return candidates[-1]
+GTWPolicy = _load_policy_class("gtw_policy.py", "GTWPolicy")
+GWUPolicy = _load_policy_class("gwu_policy.py", "GWUPolicy")
 
-    def choose_worker(self, request: AllocationRequest, context: AllocationContext) -> str:
-        qualified_ops = [
-            op for op in context.operators
-            if (op.worker_id, request.task_type) in self.problem.qualifications
-        ]
-        if not qualified_ops:
-            raise RuntimeError(f"No qualified worker for task type '{request.task_type}'")
-
-        free_qualified = [op.worker_id for op in qualified_ops if op.is_free]
-        free_mass = sum(
-            max(0.0, self.ps_result.probabilities[(w, request.task_type)])
-            for w in free_qualified
-        )
-        if free_qualified and free_mass > 1e-12:
-            return self._weighted_choice(free_qualified, request.task_type)
-
-        all_qualified = [op.worker_id for op in qualified_ops]
-        return self._weighted_choice(all_qualified, request.task_type)
 
 
 @dataclass(frozen=True)
@@ -135,11 +104,12 @@ def run_single_trial(
     """Run one deterministic-seed simulation trial for a given policy."""
     random.seed(seed)
     rng = random.Random(seed)
+    np_rng = np.random.default_rng(seed)
 
     t0 = time.perf_counter()
     if policy_name == "SIM-F(PS)":
         resolved_ps = ps_result if ps_result is not None else solve_ps(problem)
-        policy: AllocationPolicy = SIMFPolicy(problem, resolved_ps, rng)
+        policy: AllocationPolicy = SimFPSPolicy(problem, resolved_ps, np_rng)
     elif policy_name == "GTW":
         policy = GTWPolicy(problem, rng)
     elif policy_name == "GWU":
