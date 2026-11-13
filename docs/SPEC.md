@@ -67,4 +67,87 @@ not be treated as guarantees for this state-dependent heuristic. The simulator
 and measured fairness remain separate components.
 
 FAIR-S is max worker utilization; FAIR-T is max over types of expected relative
-waiting, not max individual wait. The metrics belong to member C and are absent.
+waiting, not max individual wait. The metrics are implemented in `fairtask.metrics`
+and belong to member C.
+
+### FAIR-S measurement window
+
+All policies and seeds in one experimental configuration use the same explicit
+window `[0, H]`, where `H = loaded.horizon_hours`. The loader normalizes the first
+arrival to zero and sets this horizon to the last arrival offset, with its
+existing minimum of `0.001` hours. This measurement convention is an engineering
+choice for comparing policies; it does not change the static PS objective.
+
+After the simulator has drained every task, use the completed service intervals:
+
+```text
+busy_i = sum over tasks served by i:
+         max(0, min(end_service_time, H) - max(start_service_time, 0))
+utilization_i = busy_i / H
+FAIR-S = max_i utilization_i
+utilization_spread = max_i utilization_i - min_i utilization_i
+jain_fairness_s = (sum_i utilization_i)^2 / (n * sum_i utilization_i^2)
+```
+
+Services ending after H contribute only their overlap; services starting at or
+after H contribute zero. Queue waiting time is not busy time. Spread and Jain
+use exactly the same window-based utilization vector, including idle operators.
+Valid non-overlapping services yield utilization at most 1 within floating-point
+tolerance. A measured utilization above `1 + 1e-9` invalidates the run; it is not
+silently clamped. `math.fsum` limits accumulation error.
+
+`measurement_horizon` is required by both `compute_metrics` and `run_single_trial`;
+there is no fallback to the completion clock. Non-finite or negative horizons
+raise `ValueError`, even for empty runs. Zero is accepted only when both the
+arrival count and completed log are empty. That case has zero utilizations,
+FAIR-S and spread, and Jain fairness 1 by convention. Empty runs with positive H
+use the same values; Jain is also 1 whenever all window utilizations are zero.
+
+Completed-log validation is independent of this window. It checks nonempty
+unique task IDs, known workers/types, qualifications, finite nonnegative
+timestamps, arrival/start/end ordering and non-overlapping services per worker
+across the full simulation timeline, including after H. Adjacent services are
+accepted; zero-duration services occupy no interval. Ordering, overlap and the
+final-clock comparison use an absolute tolerance of `1e-12` model time units.
+Negative timestamps, even within that tolerance of zero, are flagged, not fixed.
+The clock must be finite and nonnegative and cannot precede the latest completion
+beyond the tolerance. Missing and excess completions both invalidate the run.
+
+`validate_simulation_logs` returns diagnostics. `compute_metrics` preserves the
+`SimulationMetrics` result with `is_valid=False` and `validation_errors` for
+invalid logs/count mismatches/clock. Non-finite or nonnumeric log timestamps and
+unknown/unqualified assignment keys make all fairness/wait metrics undefined
+(`NaN`), without dropping records or performing unsafe dictionary lookups.
+For other invalid runs, finite diagnostic calculations remain available; they
+must not be treated as valid measurements. Original values and signed count
+differences are retained rather than silently clamped. A malformed
+`total_arrivals` (not a nonnegative integer, including booleans) raises
+`ValueError`, like a malformed measurement horizon. No simulator input or final
+queue/state validation is performed by these checks.
+
+`SimulationMetrics.total_time` remains the full simulation completion time
+(`sim.clock`), including queue drain. `measurement_start`, `measurement_end`,
+`measurement_duration` and `fair_s_definition` describe the separate FAIR-S
+measurement. All times use `problem.time_unit`. FAIR-T, raw wait statistics,
+completion validation, scheduling and allocation decisions still cover the
+full drained run and are unchanged by H.
+
+Future experiment exports record the window fields, time unit and FAIR-S formula
+in raw and summary CSV rows and in each configuration's JSON metadata. Raw
+`total_time` and summary `total_time_mean`/`total_time_std` describe completion,
+not measurement duration. The JSON records the horizon source and definition.
+Existing CSVs and plots in `results/` are historical outputs from before these
+integration fixes; they have not been regenerated and must not be described as
+fixed-window measurements. Missing window metadata identifies the legacy format.
+
+For completed-task logs, estimate FAIR-T by computing each task's
+`(start_service_time - arrival_time) * service_rates[(worker_id, task_type)]`,
+averaging those normalized waits within each task type, then taking the maximum
+over types. Averaging worker rates before multiplication is not equivalent.
+Raw mean waits, raw maximum type mean wait and wait percentiles remain in the
+model's time unit; normalized FAIR-T is dimensionless.
+
+GWU uses only observed busy time at the decision: completed `busy_time` plus
+`elapsed_service` when a worker is not free and has a current task. It does not
+include unobserved remaining service or queued future work. Simulator event
+processing and scheduling are unchanged by this accounting rule.

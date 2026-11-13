@@ -1,0 +1,112 @@
+{
+  "dataset": "data/nyc_311_sample.csv",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "policies": [
+    "SIM-F(PS)",
+    "GTW",
+    "GWU"
+  ],
+  "configs": [
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.55",
+      "target_load": 0.55,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.75",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.90",
+      "target_load": 0.9,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=0.35",
+      "target_load": 0.75,
+      "skill_overlap": 0.35,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=0.65",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=1.00",
+      "target_load": 0.75,
+      "skill_overlap": 1.0,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=1.00",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.0,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=1.75",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=2.50",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 2.5,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400
+    }
+  ]
+}
