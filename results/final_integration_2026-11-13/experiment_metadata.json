@@ -1,0 +1,3248 @@
+{
+  "dataset": "data/nyc_311_sample.csv",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "policies": [
+    "SIM-F(PS)",
+    "GTW",
+    "GWU"
+  ],
+  "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+  "measurement_window_source": "LoadedDataset.horizon_hours",
+  "total_time_definition": "Full simulation completion time, including queue drain",
+  "configs": [
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.55",
+      "target_load": 0.55,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 43.96112645807264
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 43.96112645807264
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 43.96112645807264
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 50.55529542678353
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 50.55529542678353
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 50.55529542678353
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 57.149464395494434
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 57.149464395494434
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 57.149464395494434
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 63.74363336420533
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 63.74363336420533
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 63.74363336420533
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 70.33780233291623
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 70.33780233291623
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 70.33780233291623
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 76.93197130162713
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 76.93197130162713
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 76.93197130162713
+          }
+        ],
+        "global_load": 0.55,
+        "speed_ratio": 1.7500000000000002,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.55,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.2886002886002885
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": -0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.5068870523415978
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.37518037518037506
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.09559884559884564
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.4931129476584022
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.24062049062049068
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.5089248650892487
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.4910751349107513
+          }
+        ],
+        "workloads": {
+          "op_1": 0.55,
+          "op_2": 0.5500000000000002,
+          "op_3": 0.5499999999999999,
+          "op_4": 0.5500000000000002,
+          "op_5": 0.5500000000000003,
+          "op_6": 0.55
+        },
+        "stability_margin": 0.44999999999999973,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.75",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 56.41677895452657
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.7499999999999999,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.28860028860028875
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.506887052341597
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.3751803751803751
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.12680375180375184
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.20941558441558433
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.5807388958073897
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.49311294765840313
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.4192611041926103
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7500000000000003,
+          "op_2": 0.7499999999999988,
+          "op_3": 0.7499999999999998,
+          "op_4": 0.75,
+          "op_5": 0.7500000000000003,
+          "op_6": 0.7500000000000003
+        },
+        "stability_margin": 0.24999999999999967,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "1_system_load",
+      "level_label": "rho=0.90",
+      "target_load": 0.9,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 26.86513283548884
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 26.86513283548884
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 26.86513283548884
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 30.894902760812162
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 30.894902760812162
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 30.894902760812162
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 34.924672686135494
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 34.924672686135494
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 34.924672686135494
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 38.954442611458816
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 38.954442611458816
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 38.954442611458816
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 42.984212536782145
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 42.984212536782145
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 42.984212536782145
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 47.01398246210547
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 47.01398246210547
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 47.01398246210547
+          }
+        ],
+        "global_load": 0.9,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.9,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.28860028860028836
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.5068870523415971
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.37518037518037534
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.12680375180375195
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.20941558441558444
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.580738895807389
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.4931129476584028
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.419261104192611
+          }
+        ],
+        "workloads": {
+          "op_1": 0.8999999999999992,
+          "op_2": 0.899999999999999,
+          "op_3": 0.9000000000000004,
+          "op_4": 0.9000000000000004,
+          "op_5": 0.9000000000000001,
+          "op_6": 0.9000000000000007
+        },
+        "stability_margin": 0.09999999999999931,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=0.35",
+      "target_load": 0.75,
+      "skill_overlap": 0.35,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ]
+        ],
+        "qualification_density": 0.25,
+        "skills_per_worker": {
+          "op_1": 1,
+          "op_2": 1,
+          "op_3": 1,
+          "op_4": 1,
+          "op_5": 1,
+          "op_6": 1
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 56.41677895452657
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.9995192307692307,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.3846153846153846
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": -0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.6153846153846154
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          }
+        ],
+        "workloads": {
+          "op_1": 0.9995192307692307,
+          "op_2": 0.0,
+          "op_3": 0.8686298076923076,
+          "op_4": 0.5227370689655172,
+          "op_5": 0.9995192307692307,
+          "op_6": 0.9723214285714284
+        },
+        "stability_margin": 0.0004807692307693401,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=0.65",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 56.41677895452657
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.7499999999999999,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.28860028860028875
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.506887052341597
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.3751803751803751
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.12680375180375184
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.20941558441558433
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.5807388958073897
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.49311294765840313
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.4192611041926103
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7500000000000003,
+          "op_2": 0.7499999999999988,
+          "op_3": 0.7499999999999998,
+          "op_4": 0.75,
+          "op_5": 0.7500000000000003,
+          "op_6": 0.7500000000000003
+        },
+        "stability_margin": 0.24999999999999967,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "2_skill_overlap",
+      "level_label": "overlap=1.00",
+      "target_load": 0.75,
+      "skill_overlap": 1.0,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Blocked Driveway"
+          ],
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Illegal Parking"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Residential"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_4",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_5",
+            "Blocked Driveway"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Illegal Parking"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 1.0,
+        "skills_per_worker": {
+          "op_1": 4,
+          "op_2": 4,
+          "op_3": 4,
+          "op_4": 4,
+          "op_5": 4,
+          "op_6": 4
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 56.41677895452657
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.7500000000000001,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.4407713498622591
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.06143250688705233
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.8634288086342885
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.09253246753246785
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.49779614325068855
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.40241702741702745
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.1365711913657115
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.5050505050505047
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7500000000000001,
+          "op_2": 0.7499999999999999,
+          "op_3": 0.7500000000000002,
+          "op_4": 0.7500000000000004,
+          "op_5": 0.7499999999999997,
+          "op_6": 0.7499999999999994
+        },
+        "stability_margin": 0.24999999999999956,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=1.00",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.0,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 44.32746917855658
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 44.32746917855658
+          }
+        ],
+        "global_load": 0.75,
+        "speed_ratio": 1.0,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.7500000000000001,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.3968253968253966
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.6060606060606061
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.3968253968253968
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.10515873015873013
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.10119047619047648
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.6803652968036521
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.3939393939393936
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.3196347031963479
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7499999999999997,
+          "op_2": 0.75,
+          "op_3": 0.7500000000000001,
+          "op_4": 0.75,
+          "op_5": 0.7499999999999999,
+          "op_6": 0.7500000000000003
+        },
+        "stability_margin": 0.24999999999999967,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=1.75",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 1.75,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 32.23815940258661
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 37.0738833129746
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 41.9096072233626
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 46.74533113375058
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 51.58105504413858
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 56.41677895452657
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 56.41677895452657
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 1.75,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.7499999999999999,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.28860028860028875
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.506887052341597
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.3751803751803751
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.12680375180375184
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.20941558441558433
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.5807388958073897
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.49311294765840313
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.4192611041926103
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7500000000000003,
+          "op_2": 0.7499999999999988,
+          "op_3": 0.7499999999999998,
+          "op_4": 0.75,
+          "op_5": 0.7500000000000003,
+          "op_6": 0.7500000000000003
+        },
+        "stability_margin": 0.24999999999999967,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    },
+    {
+      "experiment_group": "3_speed_heterogeneity",
+      "level_label": "speed_ratio=2.50",
+      "target_load": 0.75,
+      "skill_overlap": 0.65,
+      "speed_heterogeneity": 2.5,
+      "num_workers": 6,
+      "top_k_types": 4,
+      "max_requests": 400,
+      "measurement_start": 0.0,
+      "measurement_end": 2.0052777777777777,
+      "measurement_duration": 2.0052777777777777,
+      "time_unit": "hour",
+      "fair_s_definition": "max_i(sum_tasks_i(max(0, min(service_end, H) - max(service_start, 0))) / H)",
+      "effective": {
+        "num_requests": 400,
+        "num_workers": 6,
+        "num_task_types": 4,
+        "workers": [
+          "op_1",
+          "op_2",
+          "op_3",
+          "op_4",
+          "op_5",
+          "op_6"
+        ],
+        "task_types": [
+          "Illegal Parking",
+          "Noise - Residential",
+          "Noise - Street/Sidewalk",
+          "Blocked Driveway"
+        ],
+        "qualification_edges": [
+          [
+            "op_1",
+            "Illegal Parking"
+          ],
+          [
+            "op_1",
+            "Noise - Residential"
+          ],
+          [
+            "op_1",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_2",
+            "Blocked Driveway"
+          ],
+          [
+            "op_2",
+            "Noise - Residential"
+          ],
+          [
+            "op_2",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_3",
+            "Blocked Driveway"
+          ],
+          [
+            "op_3",
+            "Illegal Parking"
+          ],
+          [
+            "op_3",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_4",
+            "Blocked Driveway"
+          ],
+          [
+            "op_4",
+            "Illegal Parking"
+          ],
+          [
+            "op_4",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Illegal Parking"
+          ],
+          [
+            "op_5",
+            "Noise - Residential"
+          ],
+          [
+            "op_5",
+            "Noise - Street/Sidewalk"
+          ],
+          [
+            "op_6",
+            "Blocked Driveway"
+          ],
+          [
+            "op_6",
+            "Noise - Residential"
+          ],
+          [
+            "op_6",
+            "Noise - Street/Sidewalk"
+          ]
+        ],
+        "qualification_density": 0.75,
+        "skills_per_worker": {
+          "op_1": 3,
+          "op_2": 3,
+          "op_3": 3,
+          "op_4": 3,
+          "op_5": 3,
+          "op_6": 3
+        },
+        "arrival_rates": {
+          "Illegal Parking": 83.77891674747195,
+          "Noise - Residential": 54.855243108463775,
+          "Noise - Street/Sidewalk": 36.4039340628896,
+          "Blocked Driveway": 24.43551738467932
+        },
+        "service_rates": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "rate": 25.32998238774662
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "rate": 25.32998238774662
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 25.32998238774662
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "rate": 32.92897710407061
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "rate": 32.92897710407061
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 32.92897710407061
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "rate": 40.5279718203946
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "rate": 40.5279718203946
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 40.5279718203946
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "rate": 48.12696653671858
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "rate": 48.12696653671858
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "rate": 48.12696653671858
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "rate": 55.72596125304257
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "rate": 55.72596125304257
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 55.72596125304257
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "rate": 63.324955969366556
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "rate": 63.324955969366556
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "rate": 63.324955969366556
+          }
+        ],
+        "global_load": 0.7499999999999999,
+        "speed_ratio": 2.5,
+        "arrival_trace_sha256": "c3ffc7ed4854206428edfb7ae4239581ba3fe1e499c348ff4f6817f6de6cd9db"
+      },
+      "ps_solution": {
+        "status": "optimal",
+        "objective_z": 0.75,
+        "probabilities": [
+          {
+            "worker_id": "op_1",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Illegal Parking",
+            "probability": 0.22675736961451265
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_1",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Residential",
+            "probability": 0.45021645021645046
+          },
+          {
+            "worker_id": "op_2",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Illegal Parking",
+            "probability": 0.36281179138322
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_3",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Blocked Driveway",
+            "probability": 1.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Illegal Parking",
+            "probability": 0.1391723356009068
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_4",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Illegal Parking",
+            "probability": 0.27125850340136054
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Residential",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_5",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.523809523809524
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Blocked Driveway",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Illegal Parking",
+            "probability": 0.0
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Residential",
+            "probability": 0.5497835497835497
+          },
+          {
+            "worker_id": "op_6",
+            "task_type": "Noise - Street/Sidewalk",
+            "probability": 0.47619047619047605
+          }
+        ],
+        "workloads": {
+          "op_1": 0.7500000000000007,
+          "op_2": 0.7500000000000003,
+          "op_3": 0.75,
+          "op_4": 0.7499999999999998,
+          "op_5": 0.75,
+          "op_6": 0.7499999999999998
+        },
+        "stability_margin": 0.24999999999999933,
+        "strictly_stable": true,
+        "validation_tolerance": 1e-07
+      }
+    }
+  ],
+  "environment": {
+    "python_version": "3.12.10",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.17.1"
+    },
+    "lp_solver": "scipy.optimize.linprog(method='highs')"
+  },
+  "dataset_fingerprint": {
+    "sha256": "03610c9ef01507d78a72a610f2ebc4880d098403feb936317d2c11bd684c7d28",
+    "error": null
+  },
+  "git": {
+    "head": "d8a97785f8c99aeded24339766c106fed6f186d1",
+    "dirty": true,
+    "error": null
+  },
+  "source_fingerprints": {
+    "src/fairtask/__init__.py": {
+      "sha256": "36c6d5f968b7e4cedbd13779f6ebceff9a9913908f34027553b138ba417b6a1b",
+      "error": null
+    },
+    "src/fairtask/data_loaders.py": {
+      "sha256": "dbef667864623776a94119483c87813fd06f048fd3e5b143ec446727703a79d3",
+      "error": null
+    },
+    "src/fairtask/experiments.py": {
+      "sha256": "6389adf8002460950980287fb02ec362413aee01af19211ed486ae91029a0aa6",
+      "error": null
+    },
+    "src/fairtask/interfaces.py": {
+      "sha256": "0735a279f3d010dcdd5eb7b3ff30413418b3912bdf818a62839419e477b83a42",
+      "error": null
+    },
+    "src/fairtask/metrics.py": {
+      "sha256": "20a0e5a1f4b98c62dd2c2345a9642e5f85a16ff9b987b4ee497a01cfbb9447a6",
+      "error": null
+    },
+    "src/fairtask/model.py": {
+      "sha256": "ad0c543b435c88ea5748d64950b930aa6a9f235d4791723797e61ca2802bdd56",
+      "error": null
+    },
+    "src/fairtask/optimization.py": {
+      "sha256": "cc639a0d29224bb279d44ebac24c8277940491445df42d4de25110acdc94d0f5",
+      "error": null
+    },
+    "src/fairtask/policies/gtw_policy.py": {
+      "sha256": "4e095caa55b89dea8fcf509a52a7b68fb361e0a990d4a6918c10cecd49df390c",
+      "error": null
+    },
+    "src/fairtask/policies/gwu_policy.py": {
+      "sha256": "203fe40e93ee0fc14df0d052c32dd501f48eb55bb7f8a530e0329b47cb71723d",
+      "error": null
+    },
+    "src/fairtask/policies.py": {
+      "sha256": "4eeb1acfd0cb7f6cd9f3f755c718a55a5465a0202b1cc3cb17ec9e5a5c28bc7e",
+      "error": null
+    },
+    "src/fairtask/simulator/simulator.py": {
+      "sha256": "297b0b36db7a5c3b448db570080d438af49d15140aecdd11c78ca619297d119b",
+      "error": null
+    },
+    "pyproject.toml": {
+      "sha256": "5e59ac17a187561c266d254360050995131eac26e2f89e5000df640da9df746b",
+      "error": null
+    }
+  },
+  "execution_assumptions": {
+    "execution_mode": "sequential; service RNG is process-global",
+    "service_sampling": "random.seed(seed) per trial; random.expovariate(assigned service rate)",
+    "routing": "SIM-F(PS): numpy.random.default_rng(seed); GTW/GWU: deterministic selection",
+    "pairing": "same problem, arrival trace and seed across policies; draws follow service-start order, not keyed by request ID",
+    "runtime_scope": "policy construction and simulation only; excludes loading, shared LP solve, metrics and metadata",
+    "measurement": "drain all tasks; FAIR-S uses [0,H]; FAIR-T uses full completed logs",
+    "invalid_results": "abort before aggregation/export; do not omit or average invalid trials",
+    "dataset_provenance": "exact sample extraction query and acquisition history are unverified",
+    "snapshot_scope": "hashes cover on-disk imported package Python files and pyproject.toml; dirty HEAD is not a full snapshot",
+    "source_consistency": "start a fresh Python process; do not edit sources/data during execution; hashes do not archive file contents",
+    "replay_limit": "versions and PS probabilities identify this run; cross-version/platform bitwise replay is not guaranteed"
+  }
+}

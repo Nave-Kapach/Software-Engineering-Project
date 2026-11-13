@@ -3,6 +3,8 @@ from fairtask.interfaces import AllocationPolicy, AllocationRequest, AllocationC
 import random
 
 class GWUPolicy(AllocationPolicy):
+    """Choose by completed busy time plus observable elapsed active service."""
+
     def __init__(self, problem: PSProblem, rng: random.Random):
         self.problem = problem
         self.rng = rng
@@ -20,7 +22,10 @@ class GWUPolicy(AllocationPolicy):
         min_utilization = float('inf')
 
         for op in qualified_workers:
-            utilization = op.busy_time / context.now if context.now > 0 else 0.0
+            observed_busy_time = op.busy_time
+            if not op.is_free and op.current_task_type is not None:
+                observed_busy_time += op.elapsed_service
+            utilization = observed_busy_time / context.now if context.now > 0 else 0.0
             
             if utilization < min_utilization:
                 min_utilization = utilization

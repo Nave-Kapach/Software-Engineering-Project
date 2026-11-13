@@ -3,6 +3,13 @@ from fairtask.interfaces import AllocationPolicy, AllocationRequest, AllocationC
 import random
 
 class GTWPolicy(AllocationPolicy):
+    """Greedy estimated waiting time, following paper section 4.1.
+
+    Subtract elapsed service from the active task's expected duration. Clamping
+    that remainder to zero is an engineering clarification not explicitly
+    specified in the paper's "The two greedy heuristics" description.
+    """
+
     def __init__(self, problem: PSProblem, rng: random.Random):
         self.problem = problem
         self.rng = rng
@@ -23,7 +30,8 @@ class GTWPolicy(AllocationPolicy):
             expected_wait = 0.0
             
             if not op.is_free and op.current_task_type:
-                expected_wait += 1.0 / self.problem.service_rates[(op.worker_id, op.current_task_type)]
+                expected_duration = 1.0 / self.problem.service_rates[(op.worker_id, op.current_task_type)]
+                expected_wait += max(0.0, expected_duration - op.elapsed_service)
                 
             for q_type in op.queued_task_types:
                 expected_wait += 1.0 / self.problem.service_rates[(op.worker_id, q_type)]

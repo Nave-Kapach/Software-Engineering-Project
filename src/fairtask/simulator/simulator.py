@@ -1,6 +1,8 @@
 from fairtask.model import PSProblem
 from fairtask.interfaces import AllocationRequest, OperatorSnapshot, AllocationContext, AllocationPolicy
 from dataclasses import dataclass
+from math import isfinite
+from numbers import Real
 import heapq
 import random
 from typing import List, Dict, Optional, Tuple
@@ -75,8 +77,28 @@ class EventSimulator:
         self.completed_tasks_log: List[TaskLog] = []
 
     def run(self, initial_arrivals: List[Tuple[float, str, str]]):
-        for arrival_time, task_id, task_type in initial_arrivals:
-            heapq.heappush(self.events, ArrivalEvent(time=arrival_time, task_id=task_id, task_type=task_type))
+        """Validate the complete arrival batch before enqueueing or processing it."""
+        arrivals = []
+        seen_ids = set()
+        for index, record in enumerate(initial_arrivals):
+            try:
+                arrival_time, task_id, task_type = record
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Arrival {index} must contain time, task ID and task type") from exc
+            if (isinstance(arrival_time, bool) or not isinstance(arrival_time, Real)
+                    or not isfinite(arrival_time) or arrival_time < 0):
+                raise ValueError(f"Arrival {index} time must be finite and nonnegative")
+            if not isinstance(task_id, str) or not task_id.strip():
+                raise ValueError(f"Arrival {index} task ID must be a nonempty string")
+            if task_id in seen_ids:
+                raise ValueError(f"Duplicate arrival task ID: {task_id}")
+            if not isinstance(task_type, str) or task_type not in self.problem.task_types:
+                raise ValueError(f"Arrival {index} must have a known task type")
+            seen_ids.add(task_id)
+            arrivals.append(ArrivalEvent(time=arrival_time, task_id=task_id, task_type=task_type))
+
+        for event in arrivals:
+            heapq.heappush(self.events, event)
 
         while self.events:
             event = heapq.heappop(self.events)

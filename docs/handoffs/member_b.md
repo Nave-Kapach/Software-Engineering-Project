@@ -43,8 +43,20 @@ logs = sim.completed_tasks_log
 ```
 
 ### Notes on Metrics (FAIR-T & FAIR-S)
-* **FAIR-T (Wait Times):** Use `log.start_service_time - log.arrival_time` for each task in `sim.completed_tasks_log`. Group by `task_type` to find the maximum expected wait time.
-* **FAIR-S (Utilization):** Iterate over `sim.operator_states`. Each worker's total active service time is stored in `state.busy_time_total`. Divide this by `sim.clock` (total simulation time) to find utilization, then take the maximum across all workers.
+* **FAIR-T (Relative Wait Times):** For each completed task compute `(log.start_service_time - log.arrival_time) * problem.service_rates[(log.worker_id, log.task_type)]`. Average these normalized waits by task type, then take the maximum type mean. Do not average service rates first. Raw waiting statistics remain separate and unchanged.
+* **FAIR-S (Utilization):** Pass `measurement_horizon=loaded.horizon_hours` explicitly
+  to `compute_metrics` or `run_single_trial`, shared by all policies and seeds in a
+  configuration. After full drain, sum each worker's completed service overlaps
+  `max(0, min(end, H) - max(start, 0))` with `[0, H]`, divide by H and take the
+  maximum. Spread and Jain use these same utilizations. Full `busy_time_total`
+  and `sim.clock` do not define the measurement window. `total_time` remains the
+  full completion clock; separate `measurement_start`, `measurement_end`,
+  `measurement_duration` and `fair_s_definition` fields record the measurement
+  and are exported with the time unit. H must be finite and positive, except
+  zero is accepted for no arrivals and no logs (zero utilizations/FAIR-S/spread,
+  Jain=1). Negative/non-finite H is always rejected. See SPEC for the tolerance
+  and export contract. Existing results and plots have not been regenerated.
+* **GWU decisions:** `OperatorSnapshot.busy_time` contains completed service time. For a busy worker with a current task, GWU adds `elapsed_service` to account for work already done on that task. It uses no future durations and does not alter simulator scheduling.
 
 ## Next Steps
 1. **Coordinate Base Commit:** I need to branch off a synchronized commit. Let's agree on the base history before I open PR #2 for these files.

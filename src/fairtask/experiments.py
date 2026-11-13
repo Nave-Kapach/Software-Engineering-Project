@@ -3,19 +3,26 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import asdict, dataclass
+from collections import Counter
+from dataclasses import asdict, dataclass, replace
+import hashlib
 import json
+import math
+from numbers import Integral
 from pathlib import Path
+import platform
 import random
 import statistics
+import subprocess
 import time
 from typing import Sequence
 
 import numpy as np
+import scipy
 
-from fairtask.data_loaders import load_nyc311_dataset
+from fairtask.data_loaders import LoadedDataset, load_nyc311_dataset
 from fairtask.interfaces import AllocationPolicy
-from fairtask.metrics import SimulationMetrics, compute_metrics
+from fairtask.metrics import FAIR_S_DEFINITION, SimulationMetrics, compute_metrics
 from fairtask.model import PSProblem
 from fairtask.optimization import PSResult, SolveStatus, solve_ps
 from fairtask.policies import SimFPSPolicy
@@ -52,7 +59,7 @@ class ExperimentConfig:
 
 
 def build_default_experiment_grid() -> list[ExperimentConfig]:
-    """Build 3 experimental variables x 3 levels each (9 distinct configurations)."""
+    """Build nine comparison positions (seven unique configurations)."""
     grid: list[ExperimentConfig] = []
 
     # Variable 1: System Load (demand-to-capacity ratio rho)
@@ -100,8 +107,10 @@ def run_single_trial(
     policy_name: str,
     seed: int,
     ps_result: PSResult | None = None,
+    *,
+    measurement_horizon: float,
 ) -> SimulationMetrics:
-    """Run one deterministic-seed simulation trial for a given policy."""
+    """Drain one trial; measure FAIR-S within the explicit common [0, H] window."""
     random.seed(seed)
     rng = random.Random(seed)
     np_rng = np.random.default_rng(seed)
@@ -121,13 +130,129 @@ def run_single_trial(
     sim.run(list(arrivals))
     elapsed = time.perf_counter() - t0
 
-    return compute_metrics(
+    metrics = compute_metrics(
         problem,
         sim,
         policy_name=policy_name,
         total_arrivals=len(arrivals),
+        measurement_horizon=measurement_horizon,
         runtime_seconds=elapsed,
     )
+    errors = []
+    if metrics.is_valid:
+        expected = Counter((task_id, task_type, arrival_time) for arrival_time, task_id, task_type in arrivals)
+        completed = Counter((log.task_id, log.task_type, log.arrival_time) for log in sim.completed_tasks_log)
+        if completed != expected:
+            errors.append("Completion records do not match accepted arrivals.")
+    if sim.events:
+        errors.append("Simulation terminated with pending events.")
+    for worker_id, state in sim.operator_states.items():
+        if state.queue or state.current_task is not None or not state.is_free:
+            errors.append(f"Simulation terminated with unfinished state for worker {worker_id}.")
+    if errors:
+        return replace(metrics, is_valid=False, validation_errors=metrics.validation_errors + tuple(errors))
+    return metrics
+
+
+def _fingerprint(path: Path) -> dict[str, str | None]:
+    try:
+        return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "error": None}
+    except OSError as exc:
+        return {"sha256": None, "error": str(exc)}
+
+
+def _git_metadata(root: Path) -> dict[str, object]:
+    head = None
+    try:
+        def inspect_git(*args: str) -> str:
+            return subprocess.run(
+                ["git", "--no-optional-locks", "-C", str(root), *args],
+                capture_output=True, text=True, check=True, timeout=5,
+            ).stdout.strip()
+
+        head = inspect_git("rev-parse", "HEAD")
+        dirty = bool(inspect_git("status", "--porcelain", "--untracked-files=normal"))
+        return {"head": head, "dirty": dirty, "error": None}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"head": head, "dirty": None, "error": str(exc)}
+
+
+def _reproducibility_metadata(csv_path: str | Path) -> dict[str, object]:
+    package = Path(__file__).resolve().parent
+    root = package.parents[1]
+    sources = sorted(package.rglob("*.py")) + [root / "pyproject.toml"]
+    return {
+        "environment": {
+            "python_version": platform.python_version(),
+            "python_implementation": platform.python_implementation(),
+            "platform": platform.platform(),
+            "dependencies": {"numpy": np.__version__, "scipy": scipy.__version__},
+            "lp_solver": "scipy.optimize.linprog(method='highs')",
+        },
+        "dataset_fingerprint": _fingerprint(Path(csv_path)),
+        "git": _git_metadata(root),
+        "source_fingerprints": {
+            path.relative_to(root).as_posix(): _fingerprint(path) for path in sources
+        },
+        "execution_assumptions": {
+            "execution_mode": "sequential; service RNG is process-global",
+            "service_sampling": "random.seed(seed) per trial; random.expovariate(assigned service rate)",
+            "routing": "SIM-F(PS): numpy.random.default_rng(seed); GTW/GWU: deterministic selection",
+            "pairing": "same problem, arrival trace and seed across policies; draws follow service-start order, not keyed by request ID",
+            "runtime_scope": "policy construction and simulation only; excludes loading, shared LP solve, metrics and metadata",
+            "measurement": "drain all tasks; FAIR-S uses [0,H]; FAIR-T uses full completed logs",
+            "invalid_results": "abort before aggregation/export; do not omit or average invalid trials",
+            "dataset_provenance": "exact sample extraction query and acquisition history are unverified",
+            "snapshot_scope": "hashes cover on-disk imported package Python files and pyproject.toml; dirty HEAD is not a full snapshot",
+            "source_consistency": "start a fresh Python process; do not edit sources/data during execution; hashes do not archive file contents",
+            "replay_limit": "versions and PS probabilities identify this run; cross-version/platform bitwise replay is not guaranteed",
+        },
+    }
+
+
+def _configuration_reproducibility(loaded: LoadedDataset, result: PSResult) -> dict[str, object]:
+    problem = loaded.problem
+    edges = sorted(problem.qualifications)
+    rate_sets = {
+        worker: {rate for (w, _), rate in problem.service_rates.items() if w == worker}
+        for worker in problem.workers
+    }
+    # The current loader gives each worker one speed across its qualified types.
+    # For other models, a single global-capacity/speed ratio may be undefined.
+    worker_rates = [next(iter(rates)) for rates in rate_sets.values()] if all(
+        len(rates) == 1 for rates in rate_sets.values()
+    ) else None
+    probabilities = getattr(result, "probabilities", None)
+    trace = json.dumps(loaded.arrivals, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return {
+        "effective": {
+            "num_requests": len(loaded.arrivals),
+            "num_workers": len(problem.workers),
+            "num_task_types": len(problem.task_types),
+            "workers": list(problem.workers), "task_types": list(problem.task_types),
+            "qualification_edges": [list(edge) for edge in edges],
+            "qualification_density": len(edges) / (len(problem.workers) * len(problem.task_types)),
+            "skills_per_worker": {worker: sum(w == worker for w, _ in edges) for worker in problem.workers},
+            "arrival_rates": dict(problem.arrival_rates),
+            "service_rates": [
+                {"worker_id": w, "task_type": t, "rate": problem.service_rates[w, t]} for w, t in edges
+            ],
+            "global_load": sum(problem.arrival_rates.values()) / sum(worker_rates) if worker_rates else None,
+            "speed_ratio": max(worker_rates) / min(worker_rates) if worker_rates else None,
+            "arrival_trace_sha256": hashlib.sha256(trace.encode("utf-8")).hexdigest(),
+        },
+        "ps_solution": {
+            "status": result.status.value, "objective_z": result.z,
+            "probabilities": [
+                {"worker_id": w, "task_type": t, "probability": probability}
+                for (w, t), probability in sorted(probabilities.items())
+            ] if probabilities is not None else None,
+            "workloads": dict(result.workloads) if getattr(result, "workloads", None) is not None else None,
+            "stability_margin": getattr(result, "stability_margin", None),
+            "strictly_stable": getattr(result, "strictly_stable", None),
+            "validation_tolerance": getattr(result, "validation_tolerance", None),
+        },
+    }
 
 
 def run_all_experiments(
@@ -136,6 +261,13 @@ def run_all_experiments(
     seeds: Sequence[int] = tuple(range(100, 110)),
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Execute the full 3x3 experimental matrix across 10 seeds and export CSVs."""
+    seeds = tuple(seeds)
+    if not seeds or any(isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0 for seed in seeds):
+        raise ValueError("seeds must contain nonnegative integers")
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("seeds must be unique; repeated seeds are not independent trials")
+    seeds = tuple(int(seed) for seed in seeds)
+    reproducibility = _reproducibility_metadata(csv_path)
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
@@ -143,6 +275,7 @@ def run_all_experiments(
     grid = build_default_experiment_grid()
     raw_rows: list[dict[str, object]] = []
     summary_rows: list[dict[str, object]] = []
+    config_metadata: list[dict[str, object]] = []
 
     for cfg in grid:
         loaded = load_nyc311_dataset(
@@ -154,12 +287,24 @@ def run_all_experiments(
             speed_heterogeneity=cfg.speed_heterogeneity,
             max_requests=cfg.max_requests,
         )
+        # Resolve once per configuration, independently of policy, seed or drain.
+        measurement_metadata = {
+            "measurement_start": 0.0,
+            "measurement_end": loaded.horizon_hours,
+            "measurement_duration": loaded.horizon_hours,
+            "time_unit": loaded.problem.time_unit,
+            "fair_s_definition": FAIR_S_DEFINITION,
+        }
         ps_result = solve_ps(loaded.problem)
         if ps_result.status is not SolveStatus.OPTIMAL:
             raise RuntimeError(
                 f"LP infeasible for config {cfg.experiment_group}/{cfg.level_label}: "
                 f"{ps_result.status}"
             )
+        config_metadata.append({
+            **asdict(cfg), **measurement_metadata,
+            **_configuration_reproducibility(loaded, ps_result),
+        })
 
         for policy_name in policies:
             trial_metrics: list[SimulationMetrics] = []
@@ -170,10 +315,19 @@ def run_all_experiments(
                     policy_name=policy_name,
                     seed=seed,
                     ps_result=ps_result,
+                    measurement_horizon=loaded.horizon_hours,
                 )
                 if not m.is_valid:
                     raise RuntimeError(
                         f"Validation failed ({policy_name}, seed={seed}): {m.validation_errors}"
+                    )
+                nonfinite = [name for name in (
+                    "total_time", "fair_s", "utilization_spread", "jain_fairness_s",
+                    "fair_t", "fair_t_raw", "mean_wait_overall", "p95_wait_overall", "runtime_seconds",
+                ) if not math.isfinite(getattr(m, name))]
+                if nonfinite:
+                    raise RuntimeError(
+                        f"Validation failed ({policy_name}, seed={seed}): non-finite metrics: {nonfinite}"
                     )
                 trial_metrics.append(m)
                 raw_rows.append(
@@ -185,6 +339,8 @@ def run_all_experiments(
                         "speed_heterogeneity": cfg.speed_heterogeneity,
                         "policy": policy_name,
                         "seed": seed,
+                        **measurement_metadata,
+                        "total_time": m.total_time,
                         "lp_z": round(ps_result.z or 0.0, 6),
                         "fair_s": round(m.fair_s, 6),
                         "utilization_spread": round(m.utilization_spread, 6),
@@ -207,6 +363,7 @@ def run_all_experiments(
             wait_m, wait_s = _mean_std([x.mean_wait_overall for x in trial_metrics])
             spread_m, spread_s = _mean_std([x.utilization_spread for x in trial_metrics])
             rt_m, rt_s = _mean_std([x.runtime_seconds * 1000.0 for x in trial_metrics])
+            total_time_m, total_time_s = _mean_std([x.total_time for x in trial_metrics])
 
             summary_rows.append(
                 {
@@ -217,6 +374,9 @@ def run_all_experiments(
                     "speed_heterogeneity": cfg.speed_heterogeneity,
                     "policy": policy_name,
                     "num_seeds": len(seeds),
+                    **measurement_metadata,
+                    "total_time_mean": total_time_m,
+                    "total_time_std": total_time_s,
                     "lp_z": round(ps_result.z or 0.0, 6),
                     "fair_s_mean": fair_s_m,
                     "fair_s_std": fair_s_s,
@@ -250,7 +410,11 @@ def run_all_experiments(
                 "dataset": str(csv_path),
                 "seeds": list(seeds),
                 "policies": list(policies),
-                "configs": [asdict(c) for c in grid],
+                "fair_s_definition": FAIR_S_DEFINITION,
+                "measurement_window_source": "LoadedDataset.horizon_hours",
+                "total_time_definition": "Full simulation completion time, including queue drain",
+                "configs": config_metadata,
+                **reproducibility,
             },
             indent=2,
         ),
