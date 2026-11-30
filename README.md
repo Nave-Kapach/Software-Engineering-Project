@@ -1,5 +1,36 @@
 # FairTask
 
+## Final Submission
+
+- [Final report (PDF)](deliverables/FairTask_Final_Report_Draft.pdf)
+- [Presentation (PowerPoint)](deliverables/FairTask_Presentation_Draft.pptx)
+- [Presenter notes (Hebrew)](docs/presentation/FairTask_Presenter_Notes_HE.md)
+- [Live demo](examples/demo_end_to_end.py)
+- [Final experiment results and plots](results/final_integration_2026-11-13)
+
+After [installation](#install-and-run), run the demo from the repository root.
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe examples/demo_end_to_end.py
+```
+
+Linux:
+
+```bash
+.venv/bin/python examples/demo_end_to_end.py
+```
+
+**Use a new output directory for every experiment replay** to avoid overwriting
+existing results. Follow the [safe replay commands](#reproduce-safely-into-a-new-directory).
+
+Run the full test suite from a Git clone so the experiment metadata test can
+read the commit ID. In an extracted ZIP without `.git`, that test may fail
+because Git cannot resolve `HEAD`.
+
+## Overview
+
 Python research prototype for allocating autonomous-vehicle intervention requests
 to qualified human operators without rejecting requests, while evaluating fairness
 to both operators and task types. The integrated system contains:
@@ -101,8 +132,7 @@ record measurement start, end, duration, time unit and FAIR-S definition.
 
 ## Final results and plots
 
-Use [results/final_integration_2026-11-13](results/final_integration_2026-11-13)
-for the final integrated results:
+The final integrated results include:
 
 - [raw_trials.csv](results/final_integration_2026-11-13/raw_trials.csv): 270 trials
   (nine positions x three policies x ten seeds).
@@ -217,8 +247,8 @@ optima are not guaranteed; the recorded PS matrix identifies the solution used.
 Run from the repository root in a fresh Python process. These examples run the
 full 270-trial matrix with seeds 100 through 109 on the bundled data, exporting
 `raw_trials.csv`, `summary_metrics.csv` and `experiment_metadata.json`.
-**Choose an unused output name for each run.** The explicit `exist_ok=False`
-guard refuses an existing directory before any experiment starts.
+The `exist_ok=False` guard refuses an existing directory before any experiment
+starts.
 
 PowerShell:
 
