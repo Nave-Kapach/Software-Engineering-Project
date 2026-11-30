@@ -1,93 +1,218 @@
-# API Integration Guide for Member C (Data & Experiments)
+# FairTask — API ושימוש בסימולטור
 
-שלום חבר C. מסמך זה מגדיר את אופן העבודה מול מנוע הסימולציה שפיתחתי (חבר B). 
-מטרת הסימולטור היא לקבל ממך את נתוני הבעיה, את רשימת הגעות הרכבים, ואת הפוליסה שנבחרה, ולהחזיר לך יומן אירועים נקי (Logs) שממנו תוכל לחשב בקלות את מדדי FAIR-T ו-FAIR-S, ולהפיק את הגרפים שלך.
+יש להריץ משורש המאגר לאחר התקנת הפרויקט והתלויות `.[dev,plots]` לפי README.md.
+הייבואים להלן תואמים לחבילה המותקנת תחת src/fairtask.
 
-## 1. איך מריצים את הסימולציה?
-כדי להריץ ניסוי, עליך להכין את האובייקט הסטטי `PSProblem` (שהוגדר ע"י חבר A), רשימת הגעות, ולבחור איזו פוליסה להריץ (GTW, GWU או SIM-F של A).
+## 1. PSProblem והמדיניות
 
-### דוגמת קוד (API Usage):
+`PSProblem(workers, task_types, arrival_rates, service_rates, qualifications,
+time_unit="hour")` הוא מודל סטטי:
+
+- workers ו-task_types: רצפים לא ריקים של מזהי מחרוזת לא ריקים וייחודיים.
+- arrival_rates: מיפוי שמפתחותיו הם בדיוק כל סוגי המשימות.
+- qualifications: אוסף זוגות (worker_id, task_type) מותרים.
+- service_rates: מיפוי שהמפתחות שלו הם בדיוק זוגות ההסמכה; אין להקצות
+  עובד לסוג שאין לו קשת הסמכה אליו.
+- כל הקצבים מספריים, סופיים וחיוביים, באותה יחידת זמן. הקצבים הם קצבים
+  ולא משכי שירות; משך השירות הצפוי בקשת הוא 1 / service_rates[edge].
+- time_unit מתאר את יחידת הזמן; הוא אינו מבצע המרה אוטומטית.
+
+המודל מאמת מבנה וקצבים בעת הבנייה. סוג ללא עובד מוסמך יכול להיכלל במודל
+תקין מבחינת מבנה, אך יוצר בעיית PS בלתי ישימה. לפני שימוש בהסתברויות יש
+לוודא `result.status == SolveStatus.OPTIMAL` לאחר `solve_ps(problem)`.
+אילוץ PS מאפשר עומס חזוי עד 1; פתרון בגבול 1 אינו הבטחה להמתנה סופית
+במצב יציב. עומסי PS הם תחזית סטטית, לא מדידות FAIR-S מהסימולטור.
+
+`SimFPSPolicy(problem, result, np.random.default_rng(seed))` קושר פתרון PS
+למחולל ניתוב. הוא מעדיף עובדים פנויים מוסמכים בעלי הסתברות חיובית,
+תוך נרמול ההסתברויות עליהם. אם אין כאלה, הוא דוגם מההתפלגות המקורית,
+גם אם העובד שייבחר עסוק. הסימולטור מנהל את התורים והביצוע.
+
+## 2. דוגמה מלאה וניתנת להרצה
+
+אפשר להדביק את הקוד למפרש Python של הסביבה המותקנת. הדוגמה אינה כותבת
+קבצים ואינה מריצה את מטריצת הניסויים. כל הזמנים בשעות.
+
 ```python
 import random
-from fairtask.model import PSProblem
-from simulator.simulator import EventSimulator
-from policies.gtw_policy import GTWPolicy
+from dataclasses import asdict
 
-# 1. אתה יוצר את הבעיה הסטטית (לפי הגדרות A)
-problem = PSProblem(...) 
+import numpy as np
 
-# 2. אתה מגדיר את רשימת ההגעות (זמן הגעה, מזהה, סוג משימה)
-arrivals = [
-    (0.1, "req_1", "engine_repair"),
-    (0.5, "req_2", "oil_change"),
-    # ...
-]
+from fairtask import PSProblem, SimFPSPolicy, SolveStatus, solve_ps
+from fairtask.metrics import compute_metrics
+from fairtask.simulator.simulator import EventSimulator
 
-# 3. אתחול פוליסת ההקצאה (לדוגמה GTW) ומנוע הסימולציה
-rng = random.Random(42) # Seed for reproducibility
-policy = GTWPolicy(problem, rng)
-sim = EventSimulator(problem, policy, rng)
+problem = PSProblem(
+    workers=("operator_1", "operator_2"),
+    task_types=("A", "B"),
+    arrival_rates={"A": 4.0, "B": 2.0},
+    service_rates={
+        ("operator_1", "A"): 6.0,
+        ("operator_1", "B"): 6.0,
+        ("operator_2", "A"): 6.0,
+    },
+    qualifications=frozenset({
+        ("operator_1", "A"), ("operator_1", "B"), ("operator_2", "A"),
+    }),
+    time_unit="hour",
+)
+arrivals = [(0.0, "req_1", "A"), (0.1, "req_2", "B"), (0.2, "req_3", "A")]
+result = solve_ps(problem)
+if result.status != SolveStatus.OPTIMAL:
+    raise RuntimeError(result.message)
 
-# 4. טעינת ההגעות והרצת הסימולציה
-sim.load_arrivals(arrivals)
-sim.run()
-
-# 5. משיכת התוצאות לטובת הניתוח שלך
-logs = sim.get_task_logs()
-worker_stats = sim.get_worker_stats()
+random.seed(42)  # Service durations use Python's process-global RNG.
+policy = SimFPSPolicy(problem, result, np.random.default_rng(42))
+sim = EventSimulator(problem, policy)
+sim.run(arrivals)
+logs = sim.completed_tasks_log
+metrics = compute_metrics(
+    problem, sim,
+    policy_name="SIM-F(PS)",
+    total_arrivals=len(arrivals),
+    measurement_horizon=0.2,
+)
+assert metrics.is_valid, metrics.validation_errors
+assert metrics.completed_tasks == len(arrivals)
+print([asdict(log) for log in logs])
+print({"FAIR-S": metrics.fair_s, "FAIR-T": metrics.fair_t, "total_time": sim.clock})
 ```
 
-## 2. מבנה הנתונים שתקבל (Outputs)
+קצבי ההגעה ב-PS הם פרמטרים סטטיים; הסימולטור אינו מייצר מהם הגעות.
+`arrivals` הוא הקלט בפועל, ובדוגמה הוא רצף ידני קצר.
 
-הפונקציה `sim.get_task_logs()` מחזירה רשימה של אובייקטי `TaskLog`. 
-מומלץ להמיר אותם מיד ל-Pandas DataFrame:
-```python
-import pandas as pd
-df = pd.DataFrame([log.__dict__ for log in logs])
+`EventSimulator(problem, policy)` מקבל שני ארגומנטים בלבד.
+`sim.run(arrivals)` מקבל רשימת שלשות `(arrival_time, task_id, task_type)`:
+זמן מספרי סופי ולא שלילי, מזהה לא ריק וייחודי באצווה, וסוג מוכר במודל.
+האצווה כולה מאומתת לפני הכנסה לתור האירועים. אין צורך למיין את ההגעות.
+הסימולטור מעבד את כל האירועים ומרוקן את התורים עד להשלמת כל המשימות;
+הוא אינו נעצר באופק המדידה. שירות הוא FIFO בכל עובד, ומשך שירות נדגם
+אקספוננציאלית לפי קצב העובד והסוג. בסיום `sim.clock` הוא זמן ההשלמה המלא.
+בסיום והגעה באותו זמן מעובד קודם הסיום; הגעות באותו זמן מסודרות לפי מזהה.
+
+יש ליצור מופע סימולטור ומדיניות חדשים לכל ריצה, ולא להשתמש ב-run כאיפוס.
+אין מתודות `load_arrivals`, `get_task_logs` או `get_worker_stats` במימוש.
+הלוגים זמינים דרך `sim.completed_tasks_log`; מצב העובדים דרך
+`sim.operator_states`, שאינו תחליף לחישוב מדדים בחלון משותף.
+
+## 3. TaskLog
+
+`sim.completed_tasks_log` היא רשימה של אובייקטי TaskLog, לפי סדר השלמה,
+ולא בהכרח לפי סדר ההגעות. כל אובייקט הוא dataclass עם שישה שדות:
+
+| שדה | משמעות |
+| --- | --- |
+| task_id | מזהה בקשה (str) |
+| task_type | סוג המשימה (str) |
+| worker_id | העובד שביצע אותה (str) |
+| arrival_time | זמן ההגעה (float) |
+| start_service_time | זמן תחילת השירות (float) |
+| end_service_time | זמן השלמת השירות (float) |
+
+זמן המתנה הוא start_service_time פחות arrival_time; משך שירות הוא
+end_service_time פחות start_service_time. הזמנים באותה יחידה כמו המודל.
+`asdict(log)` ממיר רשומה למילון ללא תלות ב-pandas.
+
+## 4. compute_metrics
+
+החתימה הקיימת (תיאור פרמטרים, לא קריאה להרצה):
+
+```text
+compute_metrics(
+    problem, sim, *, policy_name, total_arrivals,
+    measurement_horizon, runtime_seconds=0.0,
+)
 ```
-העמודות שתקבל ב-DataFrame:
-* `task_id` (str): מזהה הבקשה.
-* `task_type` (str): סוג המשימה (j).
-* `worker_id` (str): המפעיל שטיפל במשימה (i).
-* `arrival_time` (float): זמן ההגעה למערכת.
-* `start_service_time` (float): זמן תחילת הטיפול (יציאה מהתור).
-* `end_service_time` (float): זמן סיום הטיפול (יציאה מהמערכת).
 
-## 3. הנחיות לחישוב המדדים (FAIR-T / FAIR-S)
+problem ו-sim יכולים להימסר מיקומית או בשם; כל היתר מועברים בשם בלבד.
+`policy_name` הוא תווית לדיווח ואינו בוחר את המדיניות. `total_arrivals`
+הוא מספר ההגעות הצפוי, מספר שלם לא שלילי (לא bool), וחובה לספקו.
+`measurement_horizon` הוא H, באותה יחידה כמו המודל; חובה לספק אותו במפורש.
+בטעינת NYC 311 יש להשתמש ב-`loaded.horizon_hours` בכל המדיניות והזרעים
+של אותה תצורה. H אינו בהכרח זמן סיום הסימולציה.
+`runtime_seconds` הוא משך שנמדד חיצונית בשניות; ברירת המחדל 0 אינה מדידת זמן.
 
-על בסיס ה-DataFrame הזה, תוכל לחשב את המדדים הנדרשים מהמאמר:
+הפלט הוא SimulationMetrics: בין היתר fair_s, fair_t, fair_t_raw,
+worker_utilizations, relative_wait_by_type, mean_wait_by_type,
+mean_wait_overall, p95_wait_overall, utilization_spread, jain_fairness_s,
+completed_tasks, uncompleted_tasks, total_time, runtime_seconds,
+is_valid ו-validation_errors. יש לבדוק is_valid לפני פרשנות המדדים.
 
-### חישוב זמן המתנה (Wait Time)
-`df['wait_time'] = df['start_service_time'] - df['arrival_time']`
+מספר הגעות לא תקין או אופק שלילי/לא סופי גורמים ל-ValueError.
+H=0 מותר רק אם אין הגעות ואין לוגים; בריצה לא ריקה נדרש H>0.
+שגיאות לוגים, מספר השלמות או שעון מדווחות באמצעות is_valid=False
+ו-validation_errors. שדות זמן לא סופיים או מפתחות שיוך לא תקינים שאינם
+מאפשרים חישוב בטוח מפיקים NaN במדדי ההוגנות וההמתנה, ולא נשמטים מהחישוב.
+הקלט אינו מתוקן אוטומטית. האימות בודק בין היתר מזהים, הסמכות, סיבתיות,
+זמנים וחפיפות שירות לכל ציר הזמן, כולל אחרי H. סבולת הסדר/החפיפה היא
+1e-12 ביחידת הזמן של המודל; ערכים שליליים ולא סופיים אינם מותרים.
 
-### חישוב FAIR-T
-1. לכל משימה שהושלמה, הכפל את זמן ההמתנה בקצב השירות של המפעיל ששירת אותה:
-`normalized_wait = wait_time * problem.service_rates[(worker_id, task_type)]`
-2. חשב ממוצע של זמני ההמתנה המנורמלים לכל סוג משימה.
-3. מדד FAIR-T הוא המקסימום של ממוצעים אלה, ללא יחידות:
-`fair_t = df.groupby('task_type')['normalized_wait'].mean().max()`
-אין למצע קצבי שירות לפני ההכפלה. המקסימום של ממוצעי זמני ההמתנה הגולמיים הוא `fair_t_raw`, ונשמר בנפרד ביחידות הזמן של המודל.
+### FAIR-T — המתנה יחסית לפי סוג
 
-### חישוב FAIR-S בחלון מדידה משותף
-יש להעביר במפורש `measurement_horizon=loaded.horizon_hours` אל `compute_metrics`
-ואל `run_single_trial`. כל המדיניות והזרעים באותה תצורת ניסוי משתמשים באותו `[0, H]`.
-הסימולטור ממשיך עד להשלמת כל המשימות; חלון המדידה אינו משנה את התזמון או את FAIR-T.
+לכל משימה שהושלמה מחשבים:
+`relative_wait = (start_service_time - arrival_time) * problem.service_rates[(worker_id, task_type)]`.
+ממצעים בתוך כל סוג משימה, ולוקחים את המקסימום בין הסוגים.
+זהו FAIR-T חסר יחידות. אין למצע קצבי שירות לפני ההכפלה.
+החישוב משתמש בכל הלוגים לאחר ריקון התורים, כולל שירות שמתחיל אחרי H.
+לסוג בלי השלמות מוגדר ממוצע אפס.
 
-1. לכל רשומה ב-`sim.completed_tasks_log`, חשב את חפיפת השירות עם החלון:
+`fair_t_raw` הוא המקסימום של ממוצעי ההמתנה הגולמית לפי סוג, ביחידת הזמן
+של המודל. הוא שונה מ-fair_t ומממוצע ההמתנה הכולל. p95_wait_overall
+משתמש בדירוג הקרוב כלפי מעלה: ceil(0.95 * number_of_completed_tasks).
+
+### FAIR-S — ניצולת בחלון משותף
+
+לכל רשומה מחשבים חפיפת שירות עם [0,H]:
 `overlap = max(0, min(log.end_service_time, H) - max(log.start_service_time, 0))`.
-2. סכום את החפיפות לפי `worker_id`, וחלק כל סכום ב-`H` לקבלת ניצולת המפעיל.
-3. FAIR-S הוא הניצולת המקסימלית. גם `utilization_spread` וגם `jain_fairness_s`
-מחושבים מאותו וקטור ניצולות, כולל מפעילים ללא שירות בחלון.
-אין לחלק את זמן השירות המלא ב-`H`, משום שהוא עשוי לכלול שירות אחרי סוף החלון.
-ניצולת מעל `1 + 1e-9` מסמנת ריצה לא תקינה, ללא חיתוך מלאכותי של הערך.
+לכל עובד מסכמים את החפיפות ומחלקים ב-H. FAIR-S הוא הניצולת המקסימלית.
+אין לחלק את זמן השירות המלא ב-H, משום שחלקו עשוי להיות מחוץ לחלון.
+utilization_spread הוא ההפרש בין הניצולת המרבית למזערית.
+Jain הוא `(sum(u) ** 2) / (number_of_workers * sum(u_i ** 2))`;
+כל העובדים נכללים, גם אם לא שירתו בחלון. כשכל הניצולות אפס, Jain מוגדר 1.
+בריצה ריקה עם H=0 הניצולות, FAIR-S והפיזור הם אפס.
+ניצולת מעל `1 + 1e-9` מסמנת ריצה לא תקינה, ללא חיתוך מלאכותי.
 
-אופק שלילי או לא סופי נדחה ב-`ValueError`, גם בריצה ריקה. `H=0` מותר רק ללא
-הגעות וללא משימות שהושלמו; במקרה זה הניצולות, FAIR-S והפיזור הם אפס.
-Jain הוא 1 כאשר כל הניצולות אפס. בריצה לא ריקה חובה להעביר `H>0`.
+`total_time` נשאר sim.clock, כולל ריקון התורים. שדות נפרדים מתעדים
+`measurement_start=0`, `measurement_end=H`, `measurement_duration=H`,
+ו-fair_s_definition. ייצוא הניסויים כולל גם time_unit.
 
-`total_time` נשאר זמן ההשלמה המלא (`sim.clock`). שדות נפרדים מתעדים את המדידה:
-`measurement_start=0`, `measurement_end=H`, `measurement_duration=H`, `fair_s_definition`.
-הייצוא ל-CSV ולמטא-נתונים של כל תצורה כולל אותם ואת `time_unit`.
-התוצאות והגרפים הקיימים ב-`results/` לא חושבו מחדש ואינם מדידות לפי החלון החדש.
+## 5. GTW, GWU ומעטפת ניסוי יחיד
 
-אם יש לך שאלות או צורך בשינוי של מבנה ה-Logs, אל תהסס לעדכן אותי ב-Pull Request.
+להרצה חוזרת של כל אחת משלוש המדיניות אפשר להשתמש במעטפת הקיימת
+(הקטע משתמש ב-problem ו-arrivals שהוגדרו בדוגמה המלאה):
+
+```python
+from fairtask.experiments import run_single_trial
+
+for name in ("SIM-F(PS)", "GTW", "GWU"):
+    trial = run_single_trial(
+        problem, arrivals, policy_name=name, seed=42,
+        measurement_horizon=0.2,
+    )
+    assert trial.is_valid, trial.validation_errors
+    print(name, trial.fair_s, trial.fair_t)
+```
+
+המעטפת מחזירה SimulationMetrics, יוצרת סימולטור ומדיניות חדשים,
+מאתחלת את מחוללי האקראיות ובודקת גם התאמת ההשלמות להגעות וריקון מלא.
+אפשר להעביר ps_result קיים ל-SIM-F כדי להימנע מפתרון חוזר.
+`measurement_horizon` הוא פרמטר חובה המועבר בשם גם כאן.
+
+לשימוש ישיר ב-GTW/GWU, המחלקות זמינות כ-GTWPolicy ו-GWUPolicy מתוך
+`fairtask.experiments`; כל אחת נבנית עם `(problem, random.Random(seed))`
+ומועברת ל-EventSimulator באותה צורה. המימוש הנוכחי שובר שוויון לפי מזהה,
+ולכן מחולל המדיניות שלהן אינו משפיע כרגע על הבחירה. הייבוא דרך experiments
+תואם למבנה החבילה הנוכחי, שבו policies.py ותיקיית policies מתקיימים יחד.
+
+מחולל השירות הוא random הגלובלי, ולא random.Random שמועבר ל-GTW/GWU.
+יש להריץ ניסויים ברצף ללא קוד נוסף הצורך אותו באמצע. SIM-F משתמש גם במחולל
+NumPy נפרד לניתוב. אותו seed בין מדיניות אינו מבטיח אותה דגימה לכל בקשה:
+דגימות השירות נצרכות לפי סדר תחילת השירות, לא לפי task_id.
+זמן הריצה במעטפת כולל בניית מדיניות וסימולציה; כשלא מסופק ps_result,
+פתרון PS של SIM-F נכלל אף הוא. במטריצה המלאה PS נפתר קודם ומשותף למדיניות,
+ולכן אינו נכלל בזמן המדוד. חישוב מדדים וייצוא אינם נכללים בזמן זה.
+
+להוראות שחזור לתיקייה חדשה בלבד, הפקת גרפים ומגבלות הנתונים ראו README.md.
+התוצאות הסופיות נמצאות ב-results/final_integration_2026-11-13;
+הפלטים הישנים ישירות תחת results אינם תוצאות החלון המשותף הסופיות.
